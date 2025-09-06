@@ -11,6 +11,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, roc_auc_score
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import StandardScaler
 
 # 1.2 Read the used car dataset from the provided CSV file.
 car = pd.read_csv('car.csv')
@@ -57,6 +58,7 @@ plt.title('Total Number of Cars listed')
 plt.ylabel('Number of Cars')
 plt.xlabel('Name of Manufacturer')
 # plt.show()
+
 # 3.4 Drop the 'Name' column as it is no longer needed.
 df = df.drop(['Name'], axis=1)
 
@@ -71,9 +73,9 @@ print(f"\nOne-Hot Encoded Data using Pandas:")
 print(get_dummy)
 
 # 4.2 Scale the 'Kilometers_Driven' column using MinMaxScaler.
-scalar = MinMaxScaler()
-scaled_value = scalar.fit_transform(df[['Kilometers_Driven']])
-df['Kilometers_Driven'] = scaled_value # Save the MinxMaxScaler value back to 'Kilometers_Driven'
+MMscalar = MinMaxScaler()
+scaled_kilometers = MMscalar.fit_transform(df[['Kilometers_Driven']])
+df['Kilometers_Driven'] = scaled_kilometers # Save the MinxMaxScaler value back to 'Kilometers_Driven'
 
 # 4.3 Extract the numerical values from the 'Mileage' column and handle missing values.
 df['Mileage'] = df['Mileage'].str.extract(r'(\d+\.?\d*)') # Using the regex to only extract the int or float in the data 
@@ -91,7 +93,43 @@ df[missing_value] = df[missing_value].fillna(df[missing_value].mean())
 df = df.drop(['New_Price'], axis=1)
 print(df)
 
+# check Datatype of the dataset and null values
+print(df.info())
+
 ## Task 5: Data Processing
 # 5.1 Normalize Numerical Features.
+scaled_year = MMscalar.fit_transform(df[['Year']])
+scaled_mileage = MMscalar.fit_transform(df[['Mileage']])
+scaled_engine = MMscalar.fit_transform(df[['Engine']])
+scaled_power = MMscalar.fit_transform(df[['Power']])
+scaled_seats = MMscalar.fit_transform(df[['Seats']])
+scaled_price = MMscalar.fit_transform(df[['Price']])
+df['Year'] = scaled_year
+df['Mileage'] = scaled_mileage 
+df['Engine'] = scaled_engine
+df['Power'] = scaled_power
+df['Seats'] = scaled_seats
+df['Price'] = scaled_price
+print(df.head(10))
 
 # 5.2 Scale the datasets using StandardScaler.
+Sscalar = StandardScaler()
+scaled_year = Sscalar.fit_transform(df[['Year']])
+scaled_mileage = Sscalar.fit_transform(df[['Mileage']])
+scaled_engine = Sscalar.fit_transform(df[['Engine']])
+scaled_power = Sscalar.fit_transform(df[['Power']])
+scaled_seats = Sscalar.fit_transform(df[['Seats']])
+scaled_price = Sscalar.fit_transform(df[['Price']])
+df['Year'] = scaled_year
+df['Mileage'] = scaled_mileage 
+df['Engine'] = scaled_engine
+df['Power'] = scaled_power
+df['Seats'] = scaled_seats
+df['Price'] = scaled_price
+
+print(df.head(10))
+
+## Task 6: Model Training and Evaluation
+# 6.1 Train a Linear Regression model on the preprocessed training data.
+
+# 6.2 Evaluate the performance of the Linear Regression model using the R-squared score on the test set.
