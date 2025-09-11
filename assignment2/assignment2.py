@@ -6,12 +6,11 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LogisticRegression, LinearRegression
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score, roc_auc_score
+from sklearn.metrics import r2_score
 from sklearn.preprocessing import OneHotEncoder
-from sklearn.preprocessing import MinMaxScaler
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 # 1.2 Read the used car dataset from the provided CSV file.
 car = pd.read_csv('car.csv')
@@ -57,7 +56,7 @@ plt.xticks(rotation=90)
 plt.title('Total Number of Cars listed')
 plt.ylabel('Number of Cars')
 plt.xlabel('Name of Manufacturer')
-# plt.show()
+plt.show()
 
 # 3.4 Drop the 'Name' column as it is no longer needed.
 df = df.drop(['Name'], axis=1)
@@ -68,68 +67,60 @@ df = df.drop(['Location'], axis=1)
 ## Task 4: Feature Engineering
 # 4.1 Convert categorical columns ('Fuel_Type', 'Transmission', 'Owner_Type') into dummy variables.
 # Used the pandas get dummies for easier funtions
-get_dummy = pd.get_dummies(df, columns=['Fuel_Type', 'Transmission', 'Owner_Type'], drop_first=True, dtype=int)
+get_dummy = pd.get_dummies(df, columns=['Fuel_Type', 'Transmission', 'Owner_Type', 'Manufacturer'], drop_first=True, dtype=int)
 print(f"\nOne-Hot Encoded Data using Pandas:")
 print(get_dummy)
 
 # 4.2 Scale the 'Kilometers_Driven' column using MinMaxScaler.
-MMscalar = MinMaxScaler()
-scaled_kilometers = MMscalar.fit_transform(df[['Kilometers_Driven']])
-df['Kilometers_Driven'] = scaled_kilometers # Save the MinxMaxScaler value back to 'Kilometers_Driven'
+scalar = MinMaxScaler()
+scaled_kilometers = scalar.fit_transform(get_dummy[['Kilometers_Driven']])
+get_dummy['Kilometers_Driven'] = scaled_kilometers # Save the MinxMaxScaler value back to 'Kilometers_Driven'
 
 # 4.3 Extract the numerical values from the 'Mileage' column and handle missing values.
-df['Mileage'] = df['Mileage'].str.extract(r'(\d+\.?\d*)') # Using the regex to only extract the int or float in the data 
-df['Mileage'] = df['Mileage'].astype(float) # convert the 'Mileage' into float
-df['Mileage'] = df['Mileage'].fillna(df['Mileage'].median())
+get_dummy['Mileage'] = get_dummy['Mileage'].str.extract(r'(\d+\.?\d*)') # Using the regex to only extract the int or float in the data 
+get_dummy['Mileage'] = get_dummy['Mileage'].astype(float) # convert the 'Mileage' into float
+get_dummy['Mileage'] = get_dummy['Mileage'].fillna(get_dummy['Mileage'].median()) # will then fill the non-values into a meadian value.
 
 # 4.4 Process the 'Engine', 'Power', and 'Seats' columns by removing units, converting to numeric, and handling missing values.
 missing_value = ['Engine', 'Power', 'Seats']
-df['Engine'] = df['Engine'].str.extract(r'(\d+\.?\d*)') # Using the regex to only extract the int or float in the data 
-df['Power'] = df['Power'].str.extract(r'(\d+\.?\d*)') # Using the regex to only extract the int or float in the data 
-df[missing_value] = df[missing_value].apply(pd.to_numeric, errors='coerce') # Using .apply to convert multiple columns
-df[missing_value] = df[missing_value].fillna(df[missing_value].mean())
+get_dummy['Engine'] = get_dummy['Engine'].str.extract(r'(\d+\.?\d*)') # Using the regex to only extract the int or float in the data 
+get_dummy['Power'] = get_dummy['Power'].str.extract(r'(\d+\.?\d*)') # Using the regex to only extract the int or float in the data 
+get_dummy[missing_value] = get_dummy[missing_value].apply(pd.to_numeric, errors='coerce') # Using .apply to convert multiple columns
+get_dummy[missing_value] = get_dummy[missing_value].fillna(get_dummy[missing_value].median())
 
 # 4.5 Drop the 'New_Price' column due to a high number of missing values.
-df = df.drop(['New_Price'], axis=1)
-print(df)
+get_dummy = get_dummy.drop(['New_Price'], axis=1)
+print(get_dummy)
 
 # check Datatype of the dataset and null values
-print(df.info())
+print(get_dummy.info())
 
 ## Task 5: Data Processing
+num_cols = ['Year', 'Mileage', 'Engine', 'Power', 'Seats']
 # 5.1 Normalize Numerical Features.
-scaled_year = MMscalar.fit_transform(df[['Year']])
-scaled_mileage = MMscalar.fit_transform(df[['Mileage']])
-scaled_engine = MMscalar.fit_transform(df[['Engine']])
-scaled_power = MMscalar.fit_transform(df[['Power']])
-scaled_seats = MMscalar.fit_transform(df[['Seats']])
-scaled_price = MMscalar.fit_transform(df[['Price']])
-df['Year'] = scaled_year
-df['Mileage'] = scaled_mileage 
-df['Engine'] = scaled_engine
-df['Power'] = scaled_power
-df['Seats'] = scaled_seats
-df['Price'] = scaled_price
-print(df.head(10))
+MmScalar = MinMaxScaler()
+df_MinMax = get_dummy.copy()
+df_MinMax[num_cols] = MmScalar.fit_transform(df_MinMax[num_cols])
+print(df_MinMax.head(5))
 
 # 5.2 Scale the datasets using StandardScaler.
 Sscalar = StandardScaler()
-scaled_year = Sscalar.fit_transform(df[['Year']])
-scaled_mileage = Sscalar.fit_transform(df[['Mileage']])
-scaled_engine = Sscalar.fit_transform(df[['Engine']])
-scaled_power = Sscalar.fit_transform(df[['Power']])
-scaled_seats = Sscalar.fit_transform(df[['Seats']])
-scaled_price = Sscalar.fit_transform(df[['Price']])
-df['Year'] = scaled_year
-df['Mileage'] = scaled_mileage 
-df['Engine'] = scaled_engine
-df['Power'] = scaled_power
-df['Seats'] = scaled_seats
-df['Price'] = scaled_price
-
-print(df.head(10))
+df_standard = get_dummy.copy()
+df_standard[num_cols] = Sscalar.fit_transform(df_standard[num_cols])
+print(df_standard.head(5))
 
 ## Task 6: Model Training and Evaluation
 # 6.1 Train a Linear Regression model on the preprocessed training data.
+X = df_standard.drop(['Price'], axis=1)
+y = df_standard['Price'] 
+
+# Split into train/test again (on standardized data)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=42)
+# Train Linear Regression model
+model = LinearRegression()
+model.fit(X_train, y_train)
 
 # 6.2 Evaluate the performance of the Linear Regression model using the R-squared score on the test set.
+y_pred = model.predict(X_test)
+r2 = r2_score(y_test, y_pred)
+print(f"R-squared Score: {r2:.4f}")
